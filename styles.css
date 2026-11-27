@@ -1328,3 +1328,14 @@ a { color: inherit; }
   .scholarship-opportunities li a span:last-child { text-align: left; }
   .scholarship-home-search > div { flex: 1 1 135px; min-width: 0; }
 }
+
+.scholarship-question { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--section-rule); }
+.scholarship-question form { display: grid; justify-items: start; gap: 8px; }
+.scholarship-question label { font-weight: 600; }
+.scholarship-question textarea { box-sizing: border-box; width: 100%; resize: vertical; padding: 10px 12px; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--section-rule); border-radius: 4px; font: inherit; }
+.scholarship-question button:disabled { opacity: .65; }
+.scholarship-answer { margin-top: 16px; line-height: 1.5; }
+.scholarship-answer blockquote { margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--section-rule); }
+.scholarship-list .answer-evidence { border: 0; }
+.scholarship-list .answer-evidence summary { display: list-item; list-style: disclosure-closed; padding: 4px 0; font-size: .9rem; }
+.scholarship-list .answer-evidence[open] summary { list-style: disclosure-open; }

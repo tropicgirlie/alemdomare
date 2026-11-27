@@ -51,6 +51,68 @@ function scholarshipDestinations(programs) {
   return [...new Set(programs.flatMap(program => [program.destination, ...(program.partners || [])]))].sort((a,b) => a.localeCompare(b, 'pt-BR'));
 }
 
+function ScholarshipQuestion({ program }) {
+  const fieldId = React.useId();
+  const [question, setQuestion] = React.useState('');
+  const [pending, setPending] = React.useState(false);
+  const [answer, setAnswer] = React.useState(null);
+  const [error, setError] = React.useState('');
+  const request = React.useRef(null);
+  React.useEffect(() => () => request.current?.abort(), []);
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname) && location.port === '8074';
+
+  async function ask(event) {
+    event.preventDefault();
+    if (!question.trim() || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true); setError(''); setAnswer(null);
+    try {
+      const endpoint = local ? 'http://127.0.0.1:8075/api/scholarship-answer' : '/api/scholarship-answer';
+      const res = await fetch(endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
+        body: JSON.stringify({ program: program.url, question: question.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.claims)) {
+        setError(data.error || 'Não foi possível consultar a fonte. Tente novamente ou abra o edital.');
+      } else {
+        setAnswer(data);
+      }
+    } catch {
+      if (!controller.signal.aborted) setError('A consulta está indisponível. Tente novamente ou use o link oficial acima.');
+    } finally {
+      if (!controller.signal.aborted) setPending(false);
+      request.current = null;
+    }
+  }
+  return <div className="scholarship-question">
+    <form onSubmit={ask}>
+      <label htmlFor={fieldId}>O que você quer saber sobre esta bolsa?</label>
+      <textarea id={fieldId} rows="2" maxLength="700" required value={question} disabled={pending}
+        aria-describedby={fieldId + '-notice'} placeholder="Ex. Sou brasileira e moro na Irlanda. Posso concorrer?"
+        onChange={event => { setQuestion(event.target.value); setAnswer(null); setError(''); }} />
+      <small id={fieldId + '-notice'}>{local ? 'Na prévia, a IA processa sua pergunta neste computador.' : 'Ao consultar, sua pergunta e o texto da bolsa são enviados à OpenAI.'} Informe apenas o contexto necessário.</small>
+      <button type="submit" className="btn btn-secondary" disabled={pending || !question.trim()}>Consultar edital</button>
+    </form>
+    <div aria-live="polite">
+      {pending && <p>Lendo as fontes da bolsa…</p>}
+      {error && <p>{error}</p>}
+      {answer && <div className="scholarship-answer">
+        {answer.basis === 'listing' && <p><strong>Resposta baseada na ficha editorial de {formatBolsaDate(answer.reviewed)}.</strong> A consulta automática ao documento oficial falhou.</p>}
+        {answer.basis === 'partial' && <p>A resposta usa apenas os documentos que conseguimos ler.</p>}
+        {!answer.claims.length && <p>Não consegui confirmar essa informação no texto disponível. Consulte a instituição antes de decidir.</p>}
+        {answer.claims.map((claim, i) => <div key={i}>
+          <p>{claim.text}</p>
+          {claim.quote && <details className="answer-evidence"><summary>Trecho usado na resposta</summary><blockquote>{claim.quote}</blockquote></details>}
+          <a href={claim.url}>{answer.basis === 'listing' ? 'Ver site da instituição' : 'Conferir na fonte oficial'} ↗</a>
+        </div>)}
+        {answer.basis === 'partial' && answer.missing.map(url => <p key={url}><a href={url}>Abrir documento que faltou na leitura ↗</a></p>)}
+      </div>}
+    </div>
+  </div>;
+}
+
 function Bolsas() {
   const { programs, reviewed } = window.AdM_BOLSAS;
   const destinations = scholarshipDestinations(programs);
@@ -133,7 +195,9 @@ function Bolsas() {
                 <React.Fragment key={label}><dt>{label}</dt><dd>{body}</dd></React.Fragment>
               )}</dl>
               <div className="scholarship-links"><a href={program.url}>Página oficial do programa ↗</a>
-              {program.calendar && <a href={program.calendar}>Calendário oficial ↗</a>}</div>
+              {program.calendar && <a href={program.calendar}>Calendário oficial ↗</a>}
+              {program.terms && <a href={program.terms}>Regulamento oficial ↗</a>}</div>
+              <ScholarshipQuestion program={program} />
             </div>
           </details>)}
         </div>

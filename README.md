@@ -1,6 +1,14 @@
 # Além do Mar
 
-Translation + career-rewriting tool for Brazilian professionals targeting international careers.
+Portuguese scholarship directory for Brazilian students. Legacy career tools are still available by direct link.
+
+## Scholarship questions
+
+Each expanded listing has a question form. The server reads the full text of the catalogued program page and any configured terms or calendar, including text PDFs. Answers include excerpts matched against the text used. Unreadable sources are identified in the result. If every document fails, the reader uses the dated editorial entry and labels that fallback. The reader does not crawl unlisted attachments, perform OCR or publish new calls.
+
+Install dependencies with `npm ci` (Node 24). To inspect the text without using a model, run `npm run scholarships:read -- "Fundación Iberdrola"`. Exit code 2 indicates at least one listed source was unavailable.
+
+For the static preview on localhost:8074 run `npm run scholarships:dev` alongside an Ollama server with `qwen2.5:3b` installed. The local API listens on 127.0.0.1:8075. Set `OLLAMA_MODEL` to use another local model. In production the form calls the same-origin Vercel function `/api/scholarship-answer`, which requires server-side `OPENAI_API_KEY` in the Vercel project. The existing Cloudflare Worker secret is separate. Optional `SCHOLARSHIP_MODEL` overrides the production model. No question or answer is written to a database by this feature.
 
 ## Architecture
 

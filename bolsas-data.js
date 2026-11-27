@@ -1,5 +1,5 @@
 // Each window describes one published funding round. Undated programs stay out of the open filter.
-window.AdM_BOLSAS = {
+globalThis.AdM_BOLSAS = {
   reviewed: '2026-11-27',
   programs: [
     {
@@ -120,6 +120,7 @@ window.AdM_BOLSAS = {
       funding: 'Desconto de 50% ou 100% nas taxas de ensino.',
       action: 'Primeiro obtenha a oferta do curso. Depois solicite a bolsa no SISWeb. O prazo indicado vale para a região do Brasil. Se concorrer por outra região, consulte o calendário da UCD.',
       timeZone: 'Europe/Dublin', windows: [{ start: '2026-11-27', end: '2027-03-31' }],
+      terms: 'https://www.ucd.ie/global/t4media/GE%20Scholarship%20Terms%20&%20Conditions%202027%2028%20.pdf',
       url: 'https://www.ucd.ie/global/study-at-ucd/scholarshipsfinances/scholarships/globalexcellencescholarships/'
     },
     {

@@ -13,8 +13,8 @@ function Sobre() {
       <section className="reading-section"><h2>Como selecionamos as bolsas</h2>
         <p>Consultamos universidades, governos e fundações que oferecem financiamento. Cada ficha resume quem pode concorrer, o que a bolsa cobre e onde fazer a inscrição. Algumas exigem que você more no Brasil ou já tenha uma oferta de admissão.</p>
       </section>
-      <section className="reading-section"><h2>Como ler os prazos</h2>
-        <p>O filtro de inscrições abertas mostra as seleções com período confirmado. Quando o prazo depende do curso ou da indicação de uma universidade, a ficha orienta onde conferir. Consulte sempre a data e o horário no edital oficial.</p>
+      <section className="reading-section"><h2>Como o guia é atualizado</h2>
+        <p>Conferimos cada novo edital no site da instituição antes de incluí-lo no guia. Quando o período de inscrição já está confirmado, o programa aparece automaticamente em “Inscrições abertas” na data prevista. A data de consulta mostra quando verificamos as fontes pela última vez.</p>
       </section>
       <section className="reading-section"><h2>Encontrou um novo edital?</h2>
         <p>Envie o link da instituição que oferece a bolsa. Também recebemos correções de prazos e requisitos.</p>

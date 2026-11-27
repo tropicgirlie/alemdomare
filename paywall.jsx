@@ -231,7 +231,7 @@ function PrivacyModal({ direction, open, onClose, scholarshipPage }) {
         </div>
         <div style={{ fontSize: 14, lineHeight: 1.6, opacity: 0.9, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {scholarshipPage ? <>
-            <p>Você pode consultar as bolsas sem criar uma conta. A busca e os filtros funcionam no navegador.</p>
+            <p>Você pode consultar as bolsas sem criar uma conta. A busca e os filtros funcionam no navegador. Ao usar “Consultar edital”, a pergunta e a descrição da bolsa são processadas por IA.</p>
             <p>As inscrições e o envio de documentos acontecem no site de cada instituição, que tem sua própria política de privacidade.</p>
           </> : <>
           <p><b>O que guardamos.</b> <T k="privacy.p1" as="span" /></p>

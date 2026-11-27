@@ -32,7 +32,7 @@ function Landing() {
     <div className="wrap">
       <section className="scholarship-opportunities section-pad">
         <h2 className="landing-h2">Inscrições abertas</h2>
-        <p>Fontes consultadas em <time dateTime={reviewed}>{formatBolsaDate(reviewed)}</time>.</p>
+        <p>As bolsas aparecem aqui quando as inscrições começam. Última consulta aos editais em <time dateTime={reviewed}>{formatBolsaDate(reviewed)}</time>.</p>
         {open.length ? <ul>{open.map(({ program, round }) =>
           <li key={program.name}><a href={program.url}>
             <span>{program.destination}</span><strong>{program.name}</strong><span>{round.label} ↗</span>
