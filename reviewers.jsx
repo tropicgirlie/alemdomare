@@ -128,26 +128,8 @@ function ReviewerCardPreview({ reviewer, direction }) {
   else badge = 'Preview · seu perfil completo';
 
   return (
-    <article
-      style={{
-        background: dirA ? 'var(--a-bg)' : 'var(--b-bg)',
-        border: `1px solid ${ruleColor}`,
-        borderRadius: 16,
-        padding: 24,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 14,
-        position: 'relative',
-        boxShadow: dirA ? '0 1px 3px rgba(0,0,0,0.04)' : '0 1px 3px rgba(0,0,0,0.4)',
-      }}
-    >
-      <div style={{
-        position: 'absolute', top: -10, right: 16,
-        padding: '3px 12px', borderRadius: 999,
-        fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700,
-        background: dirA ? '#fff' : '#0a0a0a',
-        color: tagColor, border: `1px solid ${tagBorder}`,
-      }}>
+    <article className="reviewer-preview">
+      <div className="preview-label">
         {badge}
       </div>
 
@@ -239,7 +221,7 @@ function ReviewerApplicationForm({ direction }) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
         <div style={{ fontSize: 40, marginBottom: 12 }}>✉️</div>
-        <h3 style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500, margin: '0 0 8px' }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, margin: '0 0 8px' }}>
           Quase lá. Confirme o envio no seu e-mail
         </h3>
         <p style={{ fontSize: 14, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)', margin: 0 }}>
@@ -253,7 +235,7 @@ function ReviewerApplicationForm({ direction }) {
   const preview = buildPreviewReviewer(form);
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 24 }}>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <FormField label="Nome completo *" value={form.name} onChange={update('name')} required direction={direction} />
         <FormField label="E-mail *" type="email" value={form.email} onChange={update('email')} required direction={direction} />
@@ -277,7 +259,7 @@ function ReviewerApplicationForm({ direction }) {
         <ReviewerCardPreview reviewer={preview} direction={direction} />
         <p style={{ fontSize: 12, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)', margin: 0, textAlign: 'center', opacity: 0.85, lineHeight: 1.5 }}>
           {preview.filledCount === 0
-            ? 'Esse é um exemplo de como o seu card vai aparecer. Comece a preencher pra ver o seu se formando.'
+            ? 'Preencha o formulário para visualizar o seu perfil.'
             : 'A foto fica com suas iniciais por padrão. Você pode mandar uma foto profissional junto com a candidatura.'}
         </p>
       </div>
@@ -302,7 +284,7 @@ function WaitlistForm({ direction }) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
         <div style={{ fontSize: 40, marginBottom: 12 }}>🔔</div>
-        <h3 style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500, margin: '0 0 8px' }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, margin: '0 0 8px' }}>
           Confirme o envio no seu e-mail
         </h3>
         <p style={{ fontSize: 14, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)', margin: 0 }}>
@@ -380,33 +362,10 @@ function FormField({ label, type = 'text', value, onChange, placeholder, require
 }
 
 function FormCard({ children, badge, title, subtitle, direction }) {
-  const dirA = direction === 'a';
   return (
-    <div
-      style={{
-        background: dirA ? 'var(--a-bg)' : 'var(--b-bg)',
-        border: `1px solid ${dirA ? 'var(--a-rule)' : 'var(--b-rule)'}`,
-        borderRadius: 16,
-        padding: 28,
-      }}
-    >
-      <div
-        style={{
-          display: 'inline-block', padding: '4px 12px', borderRadius: 999,
-          fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600,
-          background: dirA ? 'rgba(42,157,143,0.10)' : 'rgba(212,175,55,0.12)',
-          color: dirA ? 'var(--a-teal)' : 'var(--b-gold)',
-          marginBottom: 12,
-        }}
-      >
-        {badge}
-      </div>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 500, margin: '0 0 8px', lineHeight: 1.15 }}>
-        {title}
-      </h2>
-      <p style={{ fontSize: 14, lineHeight: 1.55, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)', margin: '0 0 24px' }}>
-        {subtitle}
-      </p>
+    <div className="reading-section">
+      <h2>{title}</h2>
+      <p className="form-introduction">{subtitle}</p>
       {children}
     </div>
   );
@@ -422,37 +381,16 @@ function Reviewers({ direction, onBack }) {
       {Header && (
         <Header label="Revisores">
           <Brand direction="b" size="lg" />
-          <button type="button" className="adm-nav-link" onClick={onBack} style={{ marginLeft: 'auto' }}>
+          <a href="/" className="adm-nav-link" onClick={(e) => { e.preventDefault(); onBack(); }} style={{ marginLeft: 'auto' }}>
             ← Voltar ao início
-          </button>
+          </a>
         </Header>
       )}
     <div className="wrap" style={{ paddingBottom: 80 }}>
 
       {/* Hero */}
       <header style={{ paddingTop: 24, paddingBottom: 40 }}>
-        <div
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            padding: '6px 14px', borderRadius: 999,
-            fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 600,
-            background: dirA ? 'rgba(42,157,143,0.10)' : 'rgba(212,175,55,0.12)',
-            color: dirA ? 'var(--a-teal)' : 'var(--b-gold)',
-            marginBottom: 16,
-          }}
-        >
-          <span>🚧</span>
-          <span>Em breve teremos</span>
-        </div>
-        <h1
-          style={{
-            fontFamily: 'var(--serif)', fontSize: 'clamp(32px, 5vw, 52px)',
-            letterSpacing: '-0.02em', fontWeight: 400, margin: '0 0 16px', lineHeight: 1.05,
-            maxWidth: 760,
-          }}
-        >
-          Revisores humanos pra olhar seu CV, <em style={{ color: dirA ? 'var(--a-teal)' : 'var(--b-gold)' }}>chegando em breve</em>.
-        </h1>
+        <h1 className="career-form-title">Revisão humana de currículo</h1>
         <p
           style={{
             fontSize: 17, lineHeight: 1.55,
@@ -461,7 +399,7 @@ function Reviewers({ direction, onBack }) {
           }}
         >
           Estamos montando uma rede curada de recruiters, coaches e headhunters que já contrataram
-          brasileiros no exterior. A IA aqui te guia. Eles validam, refinam e dão o toque final.
+          brasileiros no exterior. Entre na lista para saber quando as revisões começarem.
         </p>
       </header>
 
@@ -498,7 +436,7 @@ function Reviewers({ direction, onBack }) {
           marginBottom: 32,
         }}
       >
-        <h3 style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500, margin: '0 0 20px' }}>
+        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 500, margin: '0 0 20px' }}>
           Como vai funcionar
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 24, fontSize: 14, lineHeight: 1.55 }}>
@@ -526,20 +464,8 @@ function Reviewers({ direction, onBack }) {
         </div>
       </section>
 
-      {/* Disclaimer */}
-      <section
-        style={{
-          padding: 24, borderRadius: 16,
-          background: dirA ? 'rgba(42,157,143,0.05)' : 'rgba(212,175,55,0.06)',
-          border: `1px dashed ${dirA ? 'rgba(42,157,143,0.2)' : 'rgba(212,175,55,0.25)'}`,
-          fontSize: 14, lineHeight: 1.6,
-          color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)',
-        }}
-      >
-        <strong style={{ color: dirA ? 'var(--a-text)' : 'var(--b-text)' }}>Importante.</strong>{' '}
-        Guia com IA para ajudar na busca inicial de emprego, sem grandes gastos. A revisão humana
-        é indicada, mas muitos aplicam só com a ajuda da IA.
-      </section>
+      {/* Informações sobre o serviço */}
+
     </div>
     </>
   );

@@ -2,19 +2,22 @@
 
 function ToolField({ field, value, onChange, direction }) {
   const dirA = direction === 'a';
+  const fieldId = 'field-tool-' + field.id;
   const opts = typeof field.options === 'string'
     ? (window.AdM_RESOLVE_OPTIONS ? window.AdM_RESOLVE_OPTIONS(field.options) : [])
     : field.options;
 
   return (
     <div>
-      <label className="field-label">
+      <label className="field-label" htmlFor={fieldId}>
         {field.label}
         {field.required && <span style={{ color: '#dc2626' }}> *</span>}
       </label>
       {field.type === 'textarea' ? (
         <textarea
+          id={fieldId}
           className="field-textarea"
+          name={field.id}
           rows={field.rows || 5}
           placeholder={field.placeholder}
           value={value || ''}
@@ -22,17 +25,22 @@ function ToolField({ field, value, onChange, direction }) {
         />
       ) : field.type === 'select' ? (
         <select
+          id={fieldId}
           className="field-select"
+          name={field.id}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
         >
           <option value="">Selecione...</option>
-          {(opts || []).map((o) => <option key={o} value={o}>{o}</option>)}
+          {(opts || []).map((o) => <option key={o} value={o}>{field.options === 'countries' ? COUNTRY_LABELS[o] : o}</option>)}
         </select>
       ) : (
         <input
+          id={fieldId}
           className="field-input"
+          name={field.id}
           type={field.type === 'number' ? 'number' : 'text'}
+          inputMode={field.type === 'number' ? 'numeric' : undefined}
           placeholder={field.placeholder}
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
@@ -43,7 +51,11 @@ function ToolField({ field, value, onChange, direction }) {
 }
 
 function GenericToolForm({ tool, direction, isLoading, onSubmit, initialValues }) {
-  const [form, setForm] = React.useState(initialValues || {});
+  const [form, setForm] = React.useState(() => {
+    if (initialValues) return initialValues;
+    const countryField = tool.fields.find(field => field.options === 'countries');
+    return countryField ? { [countryField.id]: window.AdM_CITIES.countryForCity(window.AdM_CITIES.getPreferred()) } : {};
+  });
   const update = (id) => (v) => setForm({ ...form, [id]: v });
 
   const canSubmit = tool.fields.every((f) => !f.required || (form[f.id] && String(form[f.id]).trim()));
@@ -75,161 +87,32 @@ function GenericToolForm({ tool, direction, isLoading, onSubmit, initialValues }
             cursor: (!canSubmit || isLoading) ? 'not-allowed' : 'pointer',
           }}
         >
-          {isLoading ? <><span className="spinner" /> Processando…</> : 'Rodar →'}
+          {isLoading ? <><span className="spinner" /> Processando…</> : 'Gerar análise'}
         </button>
         <span style={{ fontSize: 13, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)' }}>
-          1 crédito · cerca de 15s
+          Usa 1 crédito.
         </span>
       </div>
     </form>
   );
 }
 
-// Run a tool against the hybrid translation service
-async function runTool(tool, form) {
-  const toolId = tool.id;
-  const textToTranslate = extractTextFromForm(form, toolId);
-
-  if (!textToTranslate || textToTranslate.trim().length === 0) {
-    throw new Error('No text to translate provided');
-  }
-
-  const deviceId = window.AdM_CREDITS && window.AdM_CREDITS.getDeviceId();
+async function runTool(toolType, form, tone) {
+  const credits = window.AdM_CREDITS;
   const apiBase = (window.ADM_API_BASE || 'https://alemdomar-auth.luanagbc.workers.dev').replace(/\/+$/, '');
-
-  let response;
-  try {
-    response = await fetch(apiBase + '/api/translate', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Device-Id': deviceId || '',
-      },
-      body: JSON.stringify({
-        text: textToTranslate,
-        toolType: toolId,
-        sourceLang: 'pt',
-        targetLang: 'en'
-      })
-    });
-  } catch (networkErr) {
-    return fallbackToClaude(tool, form, networkErr);
-  }
-
-  // 402 = server says no credits. Sync state from server, surface to UI, do NOT fall back.
+  const response = await fetch(apiBase + '/api/tools/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Device-Id': credits.getDeviceId() },
+    body: JSON.stringify({ toolType, form, tone }),
+  });
   if (response.status === 402) {
-    if (window.AdM_CREDITS && window.AdM_CREDITS.syncFromServer) {
-      try { await window.AdM_CREDITS.syncFromServer(); } catch (_) {}
-    }
-    const err = new Error('no_credits');
-    err.code = 'no_credits';
-    throw err;
+    await credits.syncFromServer();
+    throw Object.assign(new Error('no_credits'), { code: 'no_credits' });
   }
-
-  if (!response.ok) {
-    return fallbackToClaude(tool, form, new Error('translation_service_error_' + response.status));
-  }
-
-  const result = await response.json();
-  if (result && result.credits && window.AdM_CREDITS && window.AdM_CREDITS.applyServerCredits) {
-    window.AdM_CREDITS.applyServerCredits(result.credits);
-  }
-  return formatTranslationResult(result, tool, form);
-}
-
-async function fallbackToClaude(tool, form, originalError) {
-  console.error('Hybrid translation failed, falling back to Claude:', originalError);
-  if (!(window.claude && typeof window.claude.complete === 'function')) {
-    throw originalError;
-  }
-  const prompt = tool.prompt(form);
-  const raw = await window.claude.complete({ messages: [{ role: 'user', content: prompt }] });
-  const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
-  try { return JSON.parse(cleaned); }
-  catch (e) {
-    const s = cleaned.indexOf('{');
-    const t = cleaned.lastIndexOf('}');
-    if (s >= 0 && t > s) return JSON.parse(cleaned.slice(s, t + 1));
-    throw e;
-  }
-}
-
-// Extract the main text from form based on tool type
-function extractTextFromForm(form, toolId) {
-  switch (toolId) {
-    case 'career':
-      return form.cvBullets || form.experience || '';
-    case 'cultural':
-      return form.situation || form.context || '';
-    case 'say_it_better':
-      return form.originalText || form.message || '';
-    case 'identity_reframe':
-      return form.challenge || form.situation || '';
-    case 'ats_check':
-      return form.cvText || form.resume || '';
-    case 'salary_reality':
-      return form.role || form.position || '';
-    case 'hiring_reality':
-      return form.situation || form.context || '';
-    case 'interview_sim':
-      return form.role || form.position || '';
-    case 'rejection_decoder':
-      return form.rejectionMessage || form.message || '';
-    default:
-      // Try to find the first text field
-      const textFields = Object.values(form).filter(value => 
-        typeof value === 'string' && value.length > 0
-      );
-      return textFields[0] || '';
-  }
-}
-
-// Format translation result to match expected tool structure
-function formatTranslationResult(translationResult, tool, originalForm) {
-  const { translation, service, estimatedCost } = translationResult;
-  
-  // Create result structure based on tool type
-  switch (tool.id) {
-    case 'career':
-      return {
-        cvBullets: translation.split('\n').filter(line => line.trim()).map(line => line.replace(/^[-•*]\s*/, '').trim()),
-        service,
-        estimatedCost,
-        originalText: extractTextFromForm(originalForm, tool.id)
-      };
-    
-    case 'cultural':
-      return {
-        adaptation: translation,
-        service,
-        estimatedCost,
-        originalText: extractTextFromForm(originalForm, tool.id)
-      };
-    
-    case 'say_it_better':
-      return {
-        improvedText: translation,
-        service,
-        estimatedCost,
-        originalText: extractTextFromForm(originalForm, tool.id)
-      };
-    
-    case 'identity_reframe':
-      return {
-        reframedIdentity: translation,
-        service,
-        estimatedCost,
-        originalText: extractTextFromForm(originalForm, tool.id)
-      };
-    
-    default:
-      return {
-        result: translation,
-        service,
-        estimatedCost,
-        originalText: extractTextFromForm(originalForm, tool.id)
-      };
-  }
+  if (!response.ok) throw new Error('tool_service_error_' + response.status);
+  const data = await response.json();
+  credits.applyServerCredits(data.credits);
+  return data.result;
 }
 
 window.GenericToolForm = GenericToolForm;

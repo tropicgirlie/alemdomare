@@ -1,7 +1,7 @@
 // Segmentation: auto-detect from job title + 7 fallback cards.
 // Used by form to adapt question schema and feed segment context into the prompt.
 
-window.AdM_SEGMENTS = {
+globalThis.AdM_SEGMENTS = {
   tech: {
     id: 'tech',
     label: 'Tecnologia / Digital',
@@ -69,10 +69,10 @@ window.AdM_SEGMENTS = {
 
 // Auto-detect segment from a free-text job title.
 // Returns segment id or null if unclear.
-window.AdM_DETECT_SEGMENT = function(title) {
+globalThis.AdM_DETECT_SEGMENT = function(title) {
   if (!title) return null;
   const t = title.toLowerCase().trim();
-  for (const seg of Object.values(window.AdM_SEGMENTS)) {
+  for (const seg of Object.values(globalThis.AdM_SEGMENTS)) {
     for (const kw of seg.keywords) {
       if (t.includes(kw)) return seg.id;
     }
@@ -81,7 +81,7 @@ window.AdM_DETECT_SEGMENT = function(title) {
 };
 
 // Per-segment question schemas (replace the optional expander fields).
-window.AdM_SEGMENT_FIELDS = {
+globalThis.AdM_SEGMENT_FIELDS = {
   tech: [
     { id: 'tools', label: 'Ferramentas e linguagens', placeholder: 'Ex: React, Python, Figma, SQL, Jira' },
     { id: 'scope', label: 'Tamanho do time / escopo', placeholder: 'Ex: time de 8 pessoas, 3 squads' },

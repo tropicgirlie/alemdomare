@@ -126,11 +126,7 @@ function GuideSignupForm({ direction }) {
 
   return (
     <form className="guide-card guide-form" onSubmit={submit}>
-      <div>
-        <div className="eyebrow">Receber o PDF</div>
-        <h3>Entre na lista do guia gratuito.</h3>
-        <p>Quando o PDF estiver pronto, você recebe o link. Sem promessa mágica, sem funil infinito.</p>
-      </div>
+
 
       <label className="guide-field">
         <span>E-mail</span>
@@ -157,29 +153,28 @@ function GuideSignupForm({ direction }) {
         Quero receber o guia
       </button>
       <p className="guide-form-note" style={{ color: muted }}>
-        Por enquanto usamos e-mail manual. Quando o PDF entrar no site, este botão vira download direto.
+        O botão abre uma mensagem no seu aplicativo de e-mail. Confirme o envio para entrar na lista.
       </p>
     </form>
   );
 }
 
 function Guia({ direction, onBack, onStart }) {
-  const accent = direction === 'a' ? 'var(--a-teal)' : 'var(--b-gold)';
   const muted = direction === 'a' ? 'var(--a-text-2)' : 'var(--b-text-2)';
 
   return (
-    <div className="wrap guide-page">
-      <nav className="nav" style={{ marginBottom: 24 }}>
+    <>
+      <SiteHeader label="Guia">
         <Brand direction="b" />
-        <button type="button" onClick={onBack} className="adm-nav-link nav-text-btn">Voltar ao início</button>
-      </nav>
+        <a href="/" className="adm-nav-link nav-text-btn" onClick={(e) => { e.preventDefault(); onBack(); }}>Voltar ao início</a>
+      </SiteHeader>
+      <div className="wrap guide-page">
 
       <section className="guide-hero">
         <div className="guide-hero-copy">
           <span className="pill"><span className="pill-dot" />Guia gratuito</span>
           <h1 className="hero-title guide-title">
-            Carreira no exterior,<br />
-            <em style={{ color: accent }}>antes de você jogar o jogo.</em>
+            Carreira no exterior
           </h1>
           <p className="hero-sub guide-sub">
             Um guia gratuito para entender CV, LinkedIn, entrevistas, networking, negociação salarial e mudança de país sem precisar descobrir tudo no susto.
@@ -194,21 +189,23 @@ function Guia({ direction, onBack, onStart }) {
                 Receber quando sair
               </a>
             )}
-            <button type="button" className="btn btn-ghost" onClick={onStart}>
+            <a href="/ferramentas" className="btn btn-ghost" onClick={(e) => { e.preventDefault(); onStart(); }}>
               Testar ferramenta de CV
-            </button>
+            </a>
             <a className="btn btn-ghost" href={GUIDE_COVER_URL} target="_blank" rel="noopener noreferrer">
               Ver capa em alta resolução
             </a>
           </div>
           <p className="guide-availability" style={{ color: muted }}>
-            PDF em breve. A página já está preparada para o download quando você adicionar o arquivo.
+            O PDF está em preparação.
           </p>
         </div>
         <BookCoverPreview />
       </section>
 
       <section className="guide-topics" aria-label="O que tem no guia">
+        <h2>O que você vai encontrar</h2>
+        <dl className="guide-contents">
         {[
           ['CV', 'O que sai, o que fica e como transformar experiência brasileira em leitura internacional.'],
           ['LinkedIn', 'Headline, sobre e palavras-chave para ser encontrado fora do Brasil.'],
@@ -217,26 +214,24 @@ function Guia({ direction, onBack, onStart }) {
           ['Salário', 'Como pesquisar faixa, custo de vida e margem de negociação.'],
           ['Mudança de país', 'O que muda na cabeça, no ritmo e na forma de provar valor.'],
         ].map(([title, body]) => (
-          <article className="guide-topic-card" key={title}>
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </article>
+          <div key={title}><dt>{title}</dt><dd>{body}</dd></div>
         ))}
+        </dl>
       </section>
 
       <section id="receber-guia" className="guide-form-section">
         <div>
-          <div className="eyebrow">Book club</div>
           <h2 className="landing-h2">
-            Primeiro o guia. Depois, <em style={{ color: accent }}>a ferramenta ajuda a executar.</em>
+            Receba o guia por e-mail
           </h2>
           <p className="landing-lead">
-            O guia organiza a estratégia. O Além do Mar transforma uma parte disso em ação: CV, tradução cultural, ATS, entrevistas e salário.
+            Deixe seu contato para receber o link quando o PDF estiver disponível.
           </p>
         </div>
         <GuideSignupForm direction={direction} />
       </section>
     </div>
+    </>
   );
 }
 

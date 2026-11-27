@@ -5,19 +5,9 @@ function Sobre({ direction, onBack }) {
   const { content, get } = useContent();
   const accent = dirA ? 'var(--a-teal)' : 'var(--b-gold)';
   const muted = dirA ? 'var(--a-text-2)' : 'var(--b-text-2)';
-  const rule = dirA ? 'var(--a-rule)' : 'var(--b-rule)';
-  const surface = dirA ? '#fff' : 'rgba(255,255,255,0.04)';
   const contactEmail = get('meta.contactEmail');
   const founderName = get('meta.founderName');
   const dosItems = content.sobre.dosItems || [];
-
-  const blockStyle = {
-    padding: '24px 26px',
-    border: `1px solid ${rule}`,
-    borderRadius: 12,
-    background: surface,
-    marginBottom: 20,
-  };
 
   const Header = window.SiteHeader;
 
@@ -26,17 +16,17 @@ function Sobre({ direction, onBack }) {
       {Header && (
         <Header label="Sobre">
           <Brand direction="b" size="lg" />
-          <button type="button" className="adm-nav-link" onClick={onBack} style={{ marginLeft: 'auto' }}>
+          <a href="/" className="adm-nav-link" onClick={(e) => { e.preventDefault(); onBack(); }} style={{ marginLeft: 'auto' }}>
             <T k="sobre.back" />
-          </button>
+          </a>
         </Header>
       )}
     <div className="wrap" style={{ paddingBottom: 80 }}>
 
       <header style={{ paddingTop: 24, paddingBottom: 32, maxWidth: 720 }}>
         <span className="pill"><span className="pill-dot" /><T k="sobre.pill" /></span>
-        <h1 style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(32px, 5vw, 52px)', letterSpacing: '-0.02em', fontWeight: 400, margin: '20px 0 16px', lineHeight: 1.08 }}>
-          <T k="sobre.titleA" as="span" /> <em style={{ color: accent }}><T k="sobre.titleEm" /></em>
+        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(32px, 5vw, 52px)', letterSpacing: '-0.02em', fontWeight: 550, margin: '20px 0 16px', lineHeight: 1.08 }}>
+          <T k="sobre.titleA" as="span" /> <T k="sobre.titleEm" />
         </h1>
         <p style={{ fontSize: 17, lineHeight: 1.6, color: muted, margin: 0 }}>
           <T k="sobre.intro" />
@@ -44,7 +34,7 @@ function Sobre({ direction, onBack }) {
       </header>
 
       <div style={{ maxWidth: 720 }}>
-        <section style={blockStyle}>
+        <section className="reading-section">
           <h2 style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: muted, margin: '0 0 12px' }}>
             <T k="sobre.whyTitle" />
           </h2>
@@ -52,7 +42,7 @@ function Sobre({ direction, onBack }) {
           <p style={{ fontSize: 15, lineHeight: 1.65, margin: 0 }}><T k="sobre.whyP2" /></p>
         </section>
 
-        <section style={blockStyle}>
+        <section className="reading-section">
           <h2 style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: muted, margin: '0 0 12px' }}>
             <T k="sobre.dosTitle" />
           </h2>
@@ -65,7 +55,7 @@ function Sobre({ direction, onBack }) {
           </ul>
         </section>
 
-        <section style={{ ...blockStyle, borderColor: dirA ? 'rgba(42,157,143,0.35)' : 'rgba(244,185,66,0.35)', background: dirA ? 'rgba(42,157,143,0.06)' : 'rgba(244,185,66,0.06)' }}>
+        <section className="reading-section">
           <h2 style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: accent, margin: '0 0 12px' }}>
             <T k="sobre.founderTitle" />
           </h2>
@@ -76,7 +66,7 @@ function Sobre({ direction, onBack }) {
           <p style={{ fontSize: 14, lineHeight: 1.6, color: muted, margin: 0 }}><T k="sobre.founderP3" /></p>
         </section>
 
-        <section style={blockStyle}>
+        <section className="reading-section">
           <h2 style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: muted, margin: '0 0 12px' }}>
             <T k="sobre.contactTitle" />
           </h2>

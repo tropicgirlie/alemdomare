@@ -71,10 +71,19 @@ const SAMPLE_PERSONAS = [
   },
 ];
 
-const TARGET_COUNTRIES = [
-  'Ireland', 'United Kingdom', 'Germany', 'Netherlands', 'Portugal',
-  'Spain', 'France', 'Sweden', 'Denmark', 'Other EU',
-];
+const COUNTRY_LABELS = {
+  Ireland: 'Irlanda',
+  'United Kingdom': 'Reino Unido',
+  Germany: 'Alemanha',
+  Netherlands: 'Países Baixos',
+  Portugal: 'Portugal',
+  Spain: 'Espanha',
+  France: 'França',
+  Sweden: 'Suécia',
+  Denmark: 'Dinamarca',
+  'Other EU': 'Outro país da União Europeia',
+};
+const TARGET_COUNTRIES = Object.keys(COUNTRY_LABELS);
 
 const INDUSTRIES = [
   'Fintech', 'Bancos / financeiro', 'Saúde', 'Farmacêutica', 'Varejo', 'E-commerce',
@@ -117,7 +126,7 @@ function Brand({ direction = 'a', size = 'md' }) {
   const fontSize = size === 'lg' ? 28 : size === 'sm' ? 18 : 22;
   return (
     <div className="brand" style={{ fontSize }}>
-      <img src="assets/logo.png" alt="Além do Mar" style={{ width: dims, height: dims }} />
+      <img src="/assets/logo.png" alt="" style={{ width: dims, height: dims }} />
       <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.05 }}>
         <span>Além do Mar</span>
         <span style={{
@@ -147,97 +156,30 @@ function useToast() {
   return [show, node];
 }
 
-function CityChips({ direction, value, onChange, size = 'md', activeVariant = 'city' }) {
-  const dirA = direction === 'a';
-  const maritime = activeVariant === 'maritime';
-  const cities = window.AdM_CITIES ? window.AdM_CITIES.list : [];
-  const pad = size === 'sm' ? '6px 12px' : '8px 16px';
-  const fontSize = size === 'sm' ? 12 : 13;
-
+function CityChips({ value, onChange, ariaLabelledBy }) {
   return (
-    <div
-      className={'city-chips' + (maritime ? ' city-chips--maritime-active' : '')}
-      role="group"
-      aria-label="Cidade de destino"
-    >
-      {cities.map((c) => {
-        const active = value === c.id;
-        const accent = dirA ? c.color : c.colorB;
-        const activeBg = maritime ? 'var(--b-bg)' : accent;
-        const activeBorder = maritime ? 'var(--b-bg)' : accent;
-        const activeColor = maritime ? 'var(--b-text)' : '#fff';
-        const idleBorder = maritime
-          ? 'rgba(11, 27, 46, 0.22)'
-          : `color-mix(in oklch, ${accent} 35%, transparent)`;
-        return (
-          <button
-            key={c.id}
-            type="button"
-            className={'city-chip' + (active ? ' active' : '')}
-            aria-pressed={active}
-            onClick={() => onChange(c.id)}
-            style={{
-              padding: pad,
-              fontSize,
-              '--chip-border': dirA ? 'var(--a-rule)' : 'var(--b-rule)',
-              '--chip-bg': dirA ? '#fff' : 'rgba(255,255,255,0.04)',
-              '--chip-color': dirA ? 'var(--a-text-2)' : 'var(--b-text-2)',
-              '--chip-active-bg': active ? activeBg : undefined,
-              '--chip-active-border': activeBorder,
-              '--chip-active-color': activeColor,
-              borderColor: !active ? idleBorder : activeBorder,
-            }}
-          >
-            <span
-              className="city-chip-dot"
-              style={{ background: active && maritime ? 'var(--b-teal)' : accent }}
-              aria-hidden="true"
-            />
-            {c.flag} {c.label}
-          </button>
-        );
-      })}
+    <div className="destination-switch" role="group"
+      aria-label={ariaLabelledBy ? undefined : 'Cidade de destino'} aria-labelledby={ariaLabelledBy}>
+      {window.AdM_CITIES.list.map(city => (
+        <button key={city.id} type="button" aria-pressed={value === city.id} onClick={() => onChange(city.id)}>
+          {city.label}
+        </button>
+      ))}
     </div>
   );
 }
 
-function CvDiffGrid({ direction, highlightCity }) {
-  const dirA = direction === 'a';
-  if (!window.AdM_CITIES) return null;
-  const cityIds = ['dublin', 'london', 'berlin'];
-
+function CityNotes({ city }) {
+  const notes = window.AdM_CITIES.cvDiffTips[city];
   return (
-    <div className="cv-diff-grid">
-      {cityIds.map((id) => {
-        const meta = window.AdM_CITIES.byId[id];
-        const block = window.AdM_CITIES.cvDiffTips[id];
-        const accent = dirA ? meta.color : meta.colorB;
-        const highlighted = highlightCity === id;
-        return (
-          <div
-            key={id}
-            className="cv-diff-card"
-            style={{
-              '--diff-accent': accent,
-              '--diff-border': highlighted
-                ? accent
-                : (dirA ? 'var(--a-rule)' : 'var(--b-rule)'),
-              '--diff-bg': highlighted
-                ? (dirA ? '#fff' : 'rgba(255,255,255,0.04)')
-                : (dirA ? '#fff' : 'rgba(255,255,255,0.02)'),
-              '--diff-text': dirA ? 'var(--a-text-2)' : 'var(--b-text-2)',
-              boxShadow: highlighted ? `0 0 0 1px ${accent}` : 'none',
-            }}
-          >
-            <h3><span aria-hidden="true">{meta.flag}</span> {block.title}</h3>
-            {block.tips.map((tip) => (
-              <div key={tip} className="cv-diff-item">{tip}</div>
-            ))}
-          </div>
-        );
-      })}
+    <div className="city-notes" aria-live="polite">
+      <h3>{notes.title}</h3>
+      <div>
+        <ul>{notes.tips.map(tip => <li key={tip}>{tip}</li>)}</ul>
+        <a href={notes.source.url}>{notes.source.label} ↗</a>
+      </div>
     </div>
   );
 }
 
-Object.assign(window, { SAMPLE_PERSONAS, TARGET_COUNTRIES, INDUSTRIES, Wave, StarMark, SiteHeader, Brand, useToast, CityChips, CvDiffGrid });
+Object.assign(window, { SAMPLE_PERSONAS, TARGET_COUNTRIES, INDUSTRIES, Wave, StarMark, SiteHeader, Brand, useToast, CityChips, CityNotes });

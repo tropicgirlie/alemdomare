@@ -1,27 +1,11 @@
 // Render functions for each MVP tool's output JSON. Selected by `tool.render`.
 
 function ResultBlock({ direction, label, children, accent }) {
-  const dirA = direction === 'a';
   return (
-    <div style={{
-      padding: 24, marginBottom: 16, borderRadius: 12,
-      border: `1px solid ${dirA ? 'var(--a-rule)' : 'var(--b-rule)'}`,
-      background: accent
-        ? (dirA ? 'rgba(42,157,143,0.05)' : 'rgba(244,185,66,0.06)')
-        : (dirA ? '#fff' : 'rgba(255,255,255,0.02)'),
-    }}>
-      {label && (
-        <div style={{
-          fontSize: 11, fontWeight: 700, letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)',
-          marginBottom: 12,
-        }}>
-          {label}
-        </div>
-      )}
+    <section className="reading-section">
+      {label && <h3 className="result-section-title">{label}</h3>}
       {children}
-    </div>
+    </section>
   );
 }
 
@@ -93,23 +77,10 @@ function HiringRealityResult({ direction, result }) {
 // ─────────── ATS CHECK ───────────
 function AtsCheckResult({ direction, result }) {
   const dirA = direction === 'a';
-  const score = parseInt(result.score, 10) || 0;
-  const scoreColor = score >= 75 ? '#16a34a' : score >= 50 ? '#a16207' : '#dc2626';
   return (
     <>
-      <ResultBlock direction={direction} label="Resultado" accent>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
-          <div style={{
-            width: 100, height: 100, borderRadius: '50%',
-            border: `3px solid ${scoreColor}`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontFamily: 'var(--serif)', fontSize: 32, fontWeight: 600, color: scoreColor,
-          }}>{score}</div>
-          <div style={{ flex: 1, minWidth: 240 }}>
-            <Pill direction={direction} tone={toneOf(result.passLikelihood)}>{result.passLikelihood}</Pill>
-            <div style={{ marginTop: 10, fontSize: 16, lineHeight: 1.5 }}>{result.verdict}</div>
-          </div>
-        </div>
+      <ResultBlock direction={direction} label="Relação entre currículo e vaga" accent>
+        <p style={{ margin: 0, lineHeight: 1.5 }}>{result.verdict}</p>
       </ResultBlock>
       {result.matchedKeywords && result.matchedKeywords.length > 0 && (
         <ResultBlock direction={direction} label={`Palavras-chave que bateram (${result.matchedKeywords.length})`}>
@@ -120,7 +91,7 @@ function AtsCheckResult({ direction, result }) {
           </div>
         </ResultBlock>
       )}
-      <ResultBlock direction={direction} label="Faltando (crítico)">
+      <ResultBlock direction={direction} label="Requisitos a conferir">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {(result.missingCritical || []).map((m, i) => (
             <div key={i} style={{ paddingBottom: 12, borderBottom: i < result.missingCritical.length - 1 ? '1px solid rgba(0,0,0,0.08)' : 'none' }}>
@@ -134,7 +105,7 @@ function AtsCheckResult({ direction, result }) {
         </div>
       </ResultBlock>
       {result.weakSignals && result.weakSignals.length > 0 && (
-        <ResultBlock direction={direction} label="Sinais fracos">
+        <ResultBlock direction={direction} label="Trechos a esclarecer">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {result.weakSignals.map((w, i) => (
               <div key={i}>
@@ -160,7 +131,7 @@ function SalaryRealityResult({ direction, result }) {
   const cur = result.currency || '€';
   return (
     <>
-      <ResultBlock direction={direction} label="Faixa real (anual bruto)" accent>
+      <ResultBlock direction={direction} label="Estimativa de salário bruto anual" accent>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ fontFamily: 'var(--serif)', fontSize: 28, opacity: 0.7 }}>{cur} {fmt(result.rangeLow)}</div>
           <div style={{ fontFamily: 'var(--serif)', fontSize: 44, fontWeight: 600 }}>{cur} {fmt(result.rangeMid)}</div>
@@ -168,11 +139,11 @@ function SalaryRealityResult({ direction, result }) {
         </div>
         <div style={{ marginTop: 12, fontSize: 15, lineHeight: 1.55 }}>{result.explanation}</div>
       </ResultBlock>
-      <ResultBlock direction={direction} label="Custo de vida (real)">
+      <ResultBlock direction={direction} label="Custo de vida a pesquisar">
         <div style={{ fontSize: 15, lineHeight: 1.6 }}>{result.costOfLivingContext}</div>
       </ResultBlock>
       {result.askThisAmount && (
-        <ResultBlock direction={direction} label="Peça este número">
+        <ResultBlock direction={direction} label="Referência inicial para pesquisar">
           <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 600, marginBottom: 6 }}>
             {result.askThisAmount}
           </div>
@@ -217,7 +188,7 @@ function InterviewSimResult({ direction, result }) {
             <div style={{ fontSize: 14, lineHeight: 1.55 }}>{q.exampleAnswer}</div>
           </div>
           <div style={{ marginBottom: 8 }}>
-            <strong style={{ fontSize: 13 }}>Erro comum brasileiro:</strong>
+            <strong style={{ fontSize: 13 }}>O que pode ficar ambíguo</strong>
             <div style={{ fontSize: 14, lineHeight: 1.5, marginTop: 4 }}>{q.brazilianMistake}</div>
           </div>
           <div>
@@ -278,7 +249,7 @@ function RejectionDecoderResult({ direction, result }) {
           </div>
         </ResultBlock>
       )}
-      <ResultBlock direction={direction} label="Foi você?">
+      <ResultBlock direction={direction} label="O que dá para concluir">
         <div style={{ fontSize: 15, lineHeight: 1.55 }}>{result.wasItYou}</div>
       </ResultBlock>
       <ResultBlock direction={direction} label="Pra próxima vez">

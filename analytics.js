@@ -59,16 +59,11 @@
       ts: Date.now(),
     });
     try {
-      // sendBeacon is best — works even on page unload, doesn't block navigation.
-      if (navigator.sendBeacon) {
-        const blob = new Blob([body], { type: 'application/json' });
-        navigator.sendBeacon(API_BASE + '/api/event', blob);
-        return;
-      }
       fetch(API_BASE + '/api/event', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,
+        credentials: 'omit',
         keepalive: true,
       }).catch(() => {});
     } catch (e) { /* noop */ }

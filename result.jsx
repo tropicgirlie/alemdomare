@@ -1,6 +1,6 @@
 // Result view — output blocks, copy/edit/regen/share/download
 
-function ResultBlock({ direction, title, eyebrow, children, onCopy, copyText, actions }) {
+function CareerResultBlock({ direction, title, eyebrow, children, onCopy, copyText, actions }) {
   const [copied, setCopied] = React.useState(false);
 
   const doCopy = () => {
@@ -14,12 +14,11 @@ function ResultBlock({ direction, title, eyebrow, children, onCopy, copyText, ac
 
   return (
     <section className="card" style={{ marginBottom: 20 }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 16 }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
         <div>
-          {eyebrow && <div className="eyebrow" style={{ marginBottom: 4 }}>{eyebrow}</div>}
           <h3 style={{
             margin: 0,
-            fontFamily: 'var(--serif)',
+            fontFamily: 'var(--font-display)',
             fontSize: 24,
             fontWeight: 500,
             letterSpacing: '-0.01em',
@@ -137,7 +136,9 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
   const downloadPdf = () => {
     // Open print dialog with formatted view; user saves as PDF
     const w = window.open('', '_blank');
-    w.document.write(`<!doctype html><html><head><title>${result.internationalTitle}</title>
+    if (!w) { showToast('Permita abrir a janela de impressão para salvar o PDF.'); return; }
+    const escapeText = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    w.document.write(`<!doctype html><html><head><title>${escapeText(result.internationalTitle)}</title>
       <style>
         body { font-family: Georgia, serif; max-width: 680px; margin: 60px auto; padding: 0 40px; color: #1F2933; line-height: 1.55; }
         h1 { font-size: 32px; margin: 0 0 8px; letter-spacing: -0.02em; }
@@ -146,14 +147,14 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
         .alt { color: #6B7280; font-size: 14px; margin-bottom: 24px; }
         .note { font-size: 13px; color: #6B7280; padding: 12px 16px; background: #F7F7F5; border-left: 3px solid #E9C46A; margin: 8px 0; }
       </style></head><body>
-      <h1>${result.internationalTitle}</h1>
-      ${result.titleAlternatives?.length ? `<div class="alt">also: ${result.titleAlternatives.join(' · ')}</div>` : ''}
-      <h2>CV bullets</h2><ul>${result.cvBullets.map(b => `<li>${b}</li>`).join('')}</ul>
-      <h2>LinkedIn headline</h2><p>${result.linkedinHeadline}</p>
-      <h2>About</h2><p>${result.shortAbout}</p>
-      <h2>Skills translation</h2><ul>${result.skillsTranslation.map(s => `<li><b>${s.br}</b> → ${s.en}</li>`).join('')}</ul>
-      <h2>Interview talking points</h2><ul>${result.interviewTalkingPoints.map(t => `<li>${t}</li>`).join('')}</ul>
-      ${result.honestyNotes?.length ? `<h2>Verificar antes de usar</h2>${result.honestyNotes.map(n => `<div class="note">${n}</div>`).join('')}` : ''}
+      <h1>${escapeText(result.internationalTitle)}</h1>
+      ${result.titleAlternatives?.length ? `<div class="alt">also: ${escapeText(result.titleAlternatives.join(' · '))}</div>` : ''}
+      <h2>CV bullets</h2><ul>${result.cvBullets.map(b => `<li>${escapeText(b)}</li>`).join('')}</ul>
+      <h2>LinkedIn headline</h2><p>${escapeText(result.linkedinHeadline)}</p>
+      <h2>About</h2><p>${escapeText(result.shortAbout)}</p>
+      <h2>Skills translation</h2><ul>${result.skillsTranslation.map(s => `<li><b>${escapeText(s.br)}</b> → ${escapeText(s.en)}</li>`).join('')}</ul>
+      <h2>Interview talking points</h2><ul>${result.interviewTalkingPoints.map(t => `<li>${escapeText(t)}</li>`).join('')}</ul>
+      ${result.honestyNotes?.length ? `<h2>Verificar antes de usar</h2>${result.honestyNotes.map(n => `<div class="note">${escapeText(n)}</div>`).join('')}` : ''}
       </body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 500);
@@ -191,16 +192,16 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
           </button>
           <h1 style={{
             margin: '12px 0 4px',
-            fontFamily: 'var(--serif)',
+            fontFamily: 'var(--font-display)',
             fontSize: 'clamp(36px, 5vw, 56px)',
-            fontWeight: 400,
+            fontWeight: 550,
             lineHeight: 1.05,
             letterSpacing: '-0.02em',
           }}>
             Sua tradução está pronta.
           </h1>
           <p style={{ margin: 0, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)', fontSize: 16 }}>
-            Clique em qualquer trecho pra editar antes de copiar. Nada foi inventado, só reformulado.
+            Confira o cargo, as ferramentas e os resultados. Você pode editar os trechos antes de copiar.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -250,9 +251,8 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
       )}
 
       {/* Block 1: Job title */}
-      <ResultBlock
+      <CareerResultBlock
         direction={direction}
-        eyebrow="01 · Equivalente internacional"
         title="Título do cargo"
         copyText={result.internationalTitle}
       >
@@ -264,17 +264,16 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
             Alternativas: {result.titleAlternatives.map((a, i) => (
               <span key={i}>
                 {i > 0 && <span style={{ opacity: 0.5 }}> · </span>}
-                <span style={{ fontStyle: 'italic' }}>{a}</span>
+                <span>{a}</span>
               </span>
             ))}
           </div>
         )}
-      </ResultBlock>
+      </CareerResultBlock>
 
       {/* Block 2: CV bullets */}
-      <ResultBlock
+      <CareerResultBlock
         direction={direction}
-        eyebrow="02 · Para o currículo"
         title="Tópicos pro CV"
         copyText={result.cvBullets.map((b) => `• ${b}`).join('\n')}
         actions={
@@ -287,7 +286,7 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
               opacity: isRegen ? 0.5 : 1,
             }}
           >
-            {isRegen ? '↻ ...' : '↻ Regenerar'}
+            {isRegen ? '↻ ...' : 'Refazer · 1 crédito'}
           </button>
         }
       >
@@ -305,13 +304,12 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
             </li>
           ))}
         </ul>
-      </ResultBlock>
+      </CareerResultBlock>
 
       {/* Block 3: LinkedIn */}
-      <ResultBlock
+      <CareerResultBlock
         direction={direction}
-        eyebrow="03 · Para o LinkedIn"
-        title="Headline + sobre você"
+        title="Título e resumo do LinkedIn"
         copyText={`${result.linkedinHeadline}\n\n${result.shortAbout}`}
       >
         <div style={{ marginBottom: 20 }}>
@@ -333,12 +331,11 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
             <Editable value={result.shortAbout} onChange={(v) => update('shortAbout', v)} multiline />
           </div>
         </div>
-      </ResultBlock>
+      </CareerResultBlock>
 
       {/* Block 4: Skills translation */}
-      <ResultBlock
+      <CareerResultBlock
         direction={direction}
-        eyebrow="04 · Vocabulário"
         title="Tradução de habilidades"
         copyText={result.skillsTranslation.map((s) => `${s.br} → ${s.en}`).join('\n')}
       >
@@ -350,7 +347,7 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
               gap: 16, alignItems: 'center',
               padding: '8px 0',
             }}>
-              <div style={{ fontSize: 14, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)', fontStyle: 'italic' }}>
+              <div style={{ fontSize: 14, color: dirA ? 'var(--a-text-2)' : 'var(--b-text-2)' }}>
                 {s.br}
               </div>
               <span style={{ fontSize: 18, color: accent }}>→</span>
@@ -360,12 +357,11 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
             </div>
           ))}
         </div>
-      </ResultBlock>
+      </CareerResultBlock>
 
       {/* Block 5: Interview talking points */}
-      <ResultBlock
+      <CareerResultBlock
         direction={direction}
-        eyebrow="05 · Para a entrevista"
         title="Pontos de fala (método STAR)"
         copyText={result.interviewTalkingPoints.map((t, i) => `${i + 1}. ${t}`).join('\n\n')}
       >
@@ -380,7 +376,6 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
               <div style={{
                 fontFamily: 'var(--serif)',
                 fontSize: 24,
-                fontStyle: 'italic',
                 color: gold,
                 lineHeight: 1, minWidth: 30,
               }}>
@@ -392,7 +387,7 @@ function ResultView({ direction, result, form, tone, onResultChange, onRegen, on
             </li>
           ))}
         </ol>
-      </ResultBlock>
+      </CareerResultBlock>
     </div>
   );
 }

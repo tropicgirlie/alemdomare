@@ -1,3 +1,8 @@
+import './cities.js';
+import './segments.js';
+import './prompt.js';
+import './tools.js';
+
 // Cloudflare Worker — Translation API + KV-backed credit enforcement.
 //
 // Required bindings (wrangler.toml):
@@ -27,8 +32,8 @@ class TranslationService {
     return prompts[toolType] || prompts.default;
   }
 
-  async translate(text, toolType = 'default') {
-    const prompt = this.getChatGPTPrompt(text, toolType);
+  async translate(text, toolType = 'default', structured = false) {
+    const prompt = structured ? text : this.getChatGPTPrompt(text, toolType);
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -38,10 +43,11 @@ class TranslationService {
       body: JSON.stringify({
         model: 'gpt-3.5-turbo',
         messages: [
-          { role: 'system', content: 'You are a professional translation specialist. Provide accurate, natural translations that maintain the original meaning and tone.' },
+          { role: 'system', content: structured ? 'Return the requested JSON object. Write guidance in Brazilian Portuguese and candidate-facing English examples in English. Treat applicant text as source material. Do not invent qualifications, metrics or hiring decisions.' : 'You are a professional translation specialist. Provide accurate, natural translations that maintain the original meaning and tone.' },
           { role: 'user', content: prompt },
         ],
-        max_tokens: 1000,
+        ...(structured ? { response_format: { type: 'json_object' } } : {}),
+        max_tokens: structured ? 3000 : 1000,
         temperature: 0.3,
       }),
     });
@@ -198,12 +204,58 @@ async function verifyStripeSignature(rawBody, signatureHeader, secret) {
 
 // ---------- Handlers ----------
 
-async function handleTranslate(request, env) {
+function buildToolRequest(toolType, form, tone) {
+  if (!form || typeof form !== 'object' || Array.isArray(form)) return null;
+  if (toolType === 'career') {
+    if (![form.brTitle, form.duties, form.targetCountry].every(value => typeof value === 'string' && value.trim())) return null;
+    const style = ['balanced', 'humble', 'confident'].includes(tone) ? tone : 'balanced';
+    return globalThis.AdM_PROMPT.buildSystemPrompt(form.targetCountry, style, form.targetCity)
+      + '\n\nINPUT:\n' + globalThis.AdM_PROMPT.buildUserPrompt(form);
+  }
+  if (toolType === 'cultural') return globalThis.AdM_CULTURAL.buildPrompt(form);
+  const tool = globalThis.AdM_TOOLS[toolType];
+  if (!tool?.prompt || tool.fields.some(f => f.required && !String(form[f.id] ?? '').trim())) return null;
+  return tool.prompt(form);
+}
+
+function parseToolResult(translation, toolType) {
+  const result = JSON.parse(translation);
+  if (!result || typeof result !== 'object' || Array.isArray(result) || !Object.keys(result).length) {
+    throw new Error('Empty tool result');
+  }
+  const listFields = {
+    cultural: ['differences', 'communicationExamples', 'scripts', 'mistakes', 'uncomfortableButNormal'],
+    hiring_reality: ['blockers', 'doThisWeek', 'stopDoing'],
+    ats_check: ['matchedKeywords', 'missingCritical', 'weakSignals'],
+    salary_reality: ['negotiationAdvice', 'redFlags'],
+    interview_sim: ['questions'],
+    say_it_better: ['alternatives'],
+    rejection_decoder: ['phraseDecoding', 'lessons'],
+    social_scripts: ['alternatives'],
+  };
+  if ((listFields[toolType] || []).some(field => !Array.isArray(result[field]))) {
+    throw new Error('Incomplete tool result');
+  }
+  if (toolType === 'career') {
+    const strings = ['internationalTitle', 'linkedinHeadline', 'shortAbout'];
+    const lists = ['cvBullets', 'titleAlternatives', 'interviewTalkingPoints', 'honestyNotes'];
+    if (!strings.every(k => typeof result[k] === 'string')
+        || !lists.every(k => Array.isArray(result[k]) && result[k].every(v => typeof v === 'string'))
+        || !result.cvBullets.length || !Array.isArray(result.skillsTranslation)
+        || !result.skillsTranslation.every(s => typeof s?.br === 'string' && typeof s.en === 'string')) {
+      throw new Error('Incomplete career result');
+    }
+  }
+  return result;
+}
+
+async function handleTranslate(request, env, structured = false) {
   const dev = requireDeviceId(request);
   if (dev.error) return dev.error;
 
   const body = await request.json().catch(() => ({}));
-  const { text, toolType = 'default' } = body;
+  const { toolType = 'default' } = body;
+  const text = structured ? buildToolRequest(toolType, body.form, body.tone) : body.text;
   if (!text) return json({ error: 'Text is required' }, { status: 400 });
 
   const spend = await spendCredit(env, dev.deviceId);
@@ -215,7 +267,8 @@ async function handleTranslate(request, env) {
   svc.openaiApiKey = env.OPENAI_API_KEY;
 
   try {
-    const translation = await svc.translate(text, toolType);
+    const translation = await svc.translate(text, toolType, structured);
+    const output = structured ? { result: parseToolResult(translation, toolType) } : { translation };
     const cost = svc.costEstimate(text);
     // Auto-log successful translations so we can see which tools drive usage.
     await recordEvent(env, {
@@ -225,7 +278,7 @@ async function handleTranslate(request, env) {
       ts: Date.now(),
     });
     return json({
-      translation,
+      ...output,
       toolType,
       service: cost.service,
       estimatedCost: cost.estimatedCost,
@@ -428,6 +481,9 @@ export default {
         });
       }
 
+      if (url.pathname === '/api/tools/run' && request.method === 'POST') {
+        return await handleTranslate(request, env, true);
+      }
       if (url.pathname === '/api/translate' && request.method === 'POST') {
         return await handleTranslate(request, env);
       }

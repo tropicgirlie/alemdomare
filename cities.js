@@ -35,43 +35,38 @@
   const cvDiffTips = {
     dublin: {
       title: 'Dublin (Irlanda)',
+      source: { label: 'Dublin City University', url: 'https://www.dcu.ie/sites/default/files/inline-files/how-do-i-build-a-strong-cv_0.pdf' },
       tips: [
-        '2 páginas máximo, começando com Profile Summary',
-        'Sem foto. Pode causar viés inconsciente.',
-        'Sem data de nascimento ou estado civil',
-        'Foco em conquistas com métricas quantificadas',
-        'Cover letter costuma ser esperada. Enderece o recrutador pelo nome',
-        'Palavras-chave da job description no CV',
+        'Abra com a experiência mais relevante para a vaga.',
+        'Descreva uma entrega concreta e sua contribuição.',
+        'Confira se o anúncio pede uma cover letter (carta de apresentação).',
       ],
     },
     london: {
-      title: 'Londres (UK)',
+      title: 'Londres (Reino Unido)',
+      source: { label: 'National Careers Service', url: 'https://nationalcareers.service.gov.uk/careers-advice/cv-sections' },
       tips: [
-        '1 a 2 páginas em A4, sem fotos',
-        'Personal statement de 3 linhas no topo',
-        'UK English, não americano ("colour", "organisation")',
-        'Sem referências no CV (apenas "upon request")',
-        'Verbos de ação fortes: "Delivered", "Led", "Achieved"',
-        'LinkedIn URL sempre incluída',
+        'Use a grafia do inglês britânico ao escrever o CV.',
+        'Relacione um exemplo do seu trabalho a um requisito do anúncio.',
+        'Inclua um portfólio se ele ajudar a mostrar o trabalho que você fez.',
       ],
     },
     berlin: {
       title: 'Berlim (Alemanha)',
+      source: { label: 'Make it in Germany', url: 'https://www.make-it-in-germany.com/en/working-in-germany/job-search-application/application' },
       tips: [
-        'Lebenslauf: formato tabular com datas à esquerda',
-        'Foto profissional 4,5×6 cm esperada (canto superior direito)',
-        'Data de nascimento e nacionalidade incluídas',
-        'Assinatura manuscrita digitalizada no final',
-        'Nível de alemão obrigatório (mesmo que iniciante A1)',
-        'Sem lacunas: explique cada período sem emprego',
+        'Confira se a vaga aceita o currículo em inglês ou pede alemão.',
+        'Organize o Lebenslauf (currículo) com datas e experiência recente primeiro.',
+        'A foto é opcional. Informe os idiomas que usa e seu nível real.',
       ],
     },
   };
 
   const promptNotes = {
-    dublin: 'Ireland/Dublin norms: no photo, no DOB, 2-page max, Profile Summary at top, achievements with metrics, references on request.',
-    london: 'UK/London norms: no photo, UK English spelling, personal statement, strong action verbs, LinkedIn URL, references upon request.',
-    berlin: 'Germany/Berlin Lebenslauf norms: tabular dates-left format, professional photo expected, DOB and nationality, language levels (CEFR), signature block, explain employment gaps.',
+    dublin: 'Prioritise relevant work and describe the candidate’s own contribution. Include numbers only when supplied.',
+    london: 'Use British English and match the advertised responsibilities when given.',
+    berlin: 'Suggest checking the application language. Use supplied language levels only. Do not request personal demographics, a signature or a photo.',
+
   };
 
   function getPreferred() {
@@ -87,7 +82,7 @@
     return byId[id] ? byId[id].country : 'Ireland';
   }
 
-  window.AdM_CITIES = {
+  globalThis.AdM_CITIES = {
     list: CITIES,
     byId,
     cvDiffTips,

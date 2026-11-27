@@ -2,14 +2,14 @@
 // fields[] for the form, system prompt, and a render schema for the result.
 // All tools share the same Form + Result shell — adding a tool is a config edit.
 
-window.AdM_TOOLS = {
+globalThis.AdM_TOOLS = {
   // ──────────────────────────────────────────
   hiring_reality: {
     id: 'hiring_reality',
     label: 'Por que sem resposta',
     eyebrow: 'Realidade do mercado',
     title: 'Por que você não está recebendo resposta',
-    subtitle: 'A verdade desconfortável: quase nunca é "você não é bom o suficiente". É filtro, mismatch ou timing. Vamos descobrir qual.',
+    subtitle: 'Revise o cargo, o volume de candidaturas e o seu currículo para levantar hipóteses e decidir o que testar.',
     fields: [
       { id: 'role', label: 'Cargo que você está buscando', type: 'text', required: true, placeholder: 'Product Analyst' },
       { id: 'country', label: 'País', type: 'select', options: 'countries', required: true },
@@ -20,7 +20,7 @@ window.AdM_TOOLS = {
     ],
     prompt: (f) => `You are a brutally honest hiring-market analyst helping a Brazilian job-seeker understand WHY their applications aren't converting in ${f.country}.
 
-Don't be motivational. Don't soften. Tell the uncomfortable truth, but be specific and actionable. Most candidates blame themselves; the real causes are usually structural (visa filters, ATS keyword mismatch, seniority mis-signaling, junior-coded CV language, application volume too low or too high without targeting).
+Offer hypotheses to investigate. Only the employer can explain its decision. Ground suggestions in the submitted information and give the candidate one practical way to test each hypothesis.
 
 INPUT:
 - Target role: ${f.role}
@@ -47,14 +47,14 @@ Return STRICT JSON only:
     id: 'ats_check',
     label: 'Checagem ATS',
     eyebrow: 'Vai passar do filtro?',
-    title: 'Vai passar do filtro automático?',
-    subtitle: 'Cole a descrição da vaga e os tópicos do seu currículo. Comparamos o vocabulário e mostramos o que falta para passar no filtro automático (ATS).',
+    title: 'Como seu currículo se relaciona com a vaga?',
+    subtitle: 'Cole a descrição da vaga e os tópicos do seu currículo. Comparamos o vocabulário e mostramos o quais requisitos têm evidência e onde a descrição pode ficar mais clara.',
     fields: [
       { id: 'jobDescription', label: 'Cole a descrição da vaga (em inglês)', type: 'textarea', required: true, placeholder: 'Cole a descrição inteira aqui. Quanto mais completa, melhor.', rows: 8 },
       { id: 'cvBullets', label: 'Cole os tópicos relevantes do seu currículo', type: 'textarea', required: true, placeholder: 'Cole os tópicos do cargo mais relevante.', rows: 6 },
       { id: 'targetRole', label: 'Cargo-alvo', type: 'text', required: true },
     ],
-    prompt: (f) => `You are an ATS (Applicant Tracking System) optimisation analyst. Compare the user's CV bullets against a real job description and identify keyword/skill gaps that would cause filtering.
+    prompt: (f) => `You are an ATS (Applicant Tracking System) optimisation analyst. Compare the user's CV bullets against a real job description and identify keyword/skill gaps in the submitted text. Do not predict screening outcomes.
 
 Be specific. Don't say "add more keywords". Say which keywords, where to add them, and how to phrase them honestly (no keyword-stuffing).
 
@@ -65,11 +65,9 @@ INPUT:
 
 Return STRICT JSON:
 {
-  "passLikelihood": "High|Medium|Low",
-  "score": "0-100 number",
   "matchedKeywords": ["actual keywords from JD that appear in CV"],
   "missingCritical": [
-    { "keyword": "exact phrase from JD", "why": "why it matters", "addAs": "concrete bullet rewrite using this keyword honestly" }
+    { "keyword": "exact phrase from JD", "why": "why it matters", "addAs": "suggest a rewrite only if supported by the CV, otherwise ask for evidence" }
   ],
   "weakSignals": [
     { "issue": "junior-coded phrasing or vague language", "currentText": "quote from their CV", "suggested": "stronger version" }
@@ -84,8 +82,8 @@ Return STRICT JSON:
     id: 'salary_reality',
     label: 'Salário real',
     eyebrow: 'Realidade salarial',
-    title: 'O que você vale aqui (de verdade)',
-    subtitle: 'Brasileiros costumam errar a mão: pedem pouco demais ou muito para o nível. Esta ferramenta calibra a faixa real para o cargo, o país e o tempo de carreira.',
+    title: 'Como pesquisar o salário desse cargo?',
+    subtitle: 'Explore uma estimativa inicial e prepare perguntas sobre faixa salarial, benefícios e escopo da função.',
     fields: [
       { id: 'role', label: 'Cargo-alvo', type: 'text', required: true, placeholder: 'Product Designer' },
       { id: 'country', label: 'País', type: 'select', options: 'countries', required: true },
@@ -93,7 +91,7 @@ Return STRICT JSON:
       { id: 'experience', label: 'Anos de experiência total', type: 'number', required: true },
       { id: 'currentBR', label: 'Salário atual no Brasil (R$ por mês, opcional)', type: 'text', placeholder: 'R$ 12.000' },
     ],
-    prompt: (f) => `You are a labour-market analyst giving a Brazilian candidate a brutally realistic salary picture for ${f.country}. Don't inflate. Don't quote bullshit "average" numbers. Use ranges that reflect real hiring data and are calibrated to seniority.
+    prompt: (f) => `You are a labour-market analyst giving a Brazilian candidate a brutally realistic salary picture for ${f.country}. Don't inflate. Don't quote bullshit "average" numbers. Label ranges as unverified estimates. Suggest verifying current published ranges for comparable roles before using a number.
 
 INPUT:
 - Role: ${f.role}
@@ -150,7 +148,7 @@ Return STRICT JSON:
       "whyTheyAsk": "1 sentence on what they're really probing for",
       "structure": "expected answer shape (e.g. 'STAR with emphasis on Result')",
       "exampleAnswer": "2-3 sentence model answer in correct cultural tone",
-      "brazilianMistake": "what a Brazilian candidate typically does wrong on this question",
+      "brazilianMistake": "a possible ambiguity in this answer for the target role",
       "fix": "how to correct it"
     }
   ],
@@ -197,15 +195,15 @@ Return STRICT JSON:
     id: 'rejection_decoder',
     label: 'Decoder de rejeição',
     eyebrow: 'Tradução de rejeição',
-    title: 'O que essa rejeição realmente quer dizer',
-    subtitle: 'Recrutadores europeus mascaram o motivo real com frases padrão. Aqui você descobre o que cada uma realmente quer dizer.',
+    title: 'Como responder a um retorno negativo?',
+    subtitle: 'Leia o que a empresa comunicou e prepare um pedido de feedback quando fizer sentido.',
     fields: [
       { id: 'message', label: 'Cole a mensagem que você recebeu', type: 'textarea', required: true, rows: 6, placeholder: '"Hi [name], thank you for your interest in the role. Unfortunately we have decided to move forward with another candidate..."' },
       { id: 'role', label: 'Cargo da vaga', type: 'text' },
       { id: 'country', label: 'País', type: 'select', options: 'countries' },
       { id: 'stage', label: 'Em que etapa veio a rejeição', type: 'select', options: ['Após aplicação (sem entrevista)', 'Após screening / RH', 'Após entrevista técnica', 'Após entrevista final', 'Após case / take-home'] },
     ],
-    prompt: (f) => `You are decoding a polite rejection message for a Brazilian candidate. Recruiters use standard phrases to hide the real reason. Map common phrases to likely real meaning, calibrated to the stage of rejection.
+    prompt: (f) => `You are decoding a polite rejection message for a Brazilian candidate. Distinguish explicit feedback from unknowns. A standard reply does not reveal motives.
 
 INPUT:
 - Rejection message: """${f.message}"""
@@ -215,11 +213,11 @@ INPUT:
 
 Return STRICT JSON:
 {
-  "likelyMeaning": "1-2 sentence honest read of what they're really saying",
+  "likelyMeaning": "1-2 sentence honest read of what the employer explicitly communicated",
   "phraseDecoding": [
     { "they_said": "exact phrase from the message", "really_means": "honest interpretation" }
   ],
-  "wasItYou": "Did the candidate likely cause this, or is it structural? 1-2 sentences.",
+  "wasItYou": "State which conclusions the available feedback supports and what remains unknown.",
   "lessons": [ "2-3 specific things to do differently next time" ],
   "responseTemplate": "optional reply they can send (asking for feedback). Only if appropriate to this stage."
 }`,
@@ -288,7 +286,7 @@ Return STRICT JSON:
     { "label": "More formal", "text": "..." }
   ],
   "bodyLanguage": "1-2 sentences on tone, eye contact, pace specific to this culture",
-  "brazilianTrap": "the typical Brazilian mistake in this exact situation and how to avoid it",
+  "brazilianTrap": "a possible misunderstanding in this situation and how to clarify it",
   "whatComesNext": "what to expect from the other person and how to respond"
 }`,
     render: 'socialScripts',
@@ -296,7 +294,7 @@ Return STRICT JSON:
 };
 
 // Resolve dynamic option lists
-window.AdM_RESOLVE_OPTIONS = (key) => {
+globalThis.AdM_RESOLVE_OPTIONS = (key) => {
   if (key === 'countries') return window.TARGET_COUNTRIES;
   return key;
 };

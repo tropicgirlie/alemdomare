@@ -19,7 +19,7 @@ function buildToolCategories(content) {
   ]));
 }
 
-function Landing({ direction, onStart, onStartCultural, onStartTool, onShowReviewers, onShowSobre, onShowGuide }) {
+function Landing({ direction, onStart, onStartTool, onShowReviewers, onShowSobre, onShowGuide }) {
   const { content, get } = useContent();
   const [activeCategory, setActiveCategory] = React.useState('essentials');
   const [preferredCity, setPreferredCity] = React.useState(
@@ -33,200 +33,130 @@ function Landing({ direction, onStart, onStartCultural, onStartTool, onShowRevie
 
   const cityMeta = window.AdM_CITIES && window.AdM_CITIES.byId[preferredCity];
   const toolCategories = buildToolCategories(content);
-  const quirks = content.landing.quirks.items || [];
+  const [exampleIndex, setExampleIndex] = React.useState(0);
+  const examples = content.landing.preview.roles;
+  const exampleKey = 'landing.preview.roles.' + exampleIndex;
   const contactEmail = get('meta.contactEmail');
 
   const Header = window.SiteHeader;
+
+  const spaNav = (href, onNavigate) => (e) => {
+    e.preventDefault();
+    onNavigate && onNavigate();
+  };
 
   return (
     <div className="landing-page">
       {Header ? (
         <Header>
-          <Brand direction="b" size="lg" />
+          <a href="/" className="brand-link" aria-label="Além do Mar — início">
+            <Brand direction="b" size="lg" />
+          </a>
           <div className="nav-links">
-            <a className="adm-nav-link" href="#caixa"><T k="landing.nav.ferramentas" /></a>
-            <a className="adm-nav-link" href="#como-funciona"><T k="landing.nav.comoFunciona" /></a>
-            <button type="button" className="adm-nav-link nav-text-btn" onClick={() => onShowGuide && onShowGuide()}>
-              <T k="landing.nav.guia" />
-            </button>
-            <button type="button" className="adm-nav-link nav-text-btn" onClick={() => onShowSobre && onShowSobre()}>
-              <T k="landing.nav.sobre" />
-            </button>
-            <button type="button" className="btn btn-secondary btn-header-cta" onClick={onShowReviewers}>
-              <T k="landing.nav.revisores" />
-            </button>
+            <a className="adm-nav-link" href="/#caixa"><T k="landing.nav.ferramentas" /></a>
+            <a className="adm-nav-link" href="/#cv-por-cidade">Destinos</a>
+            <a className="adm-nav-link" href="/guia" onClick={spaNav('/guia', onShowGuide)}><T k="landing.nav.guia" /></a>
           </div>
         </Header>
       ) : null}
 
-      <div className="wrap">
-        <section className="landing-hero" aria-labelledby="landing-hero-title">
-          <span className="pill"><span className="pill-dot" aria-hidden="true" /><T k="landing.hero.pill" /></span>
-          <h1 id="landing-hero-title" className="hero-title">
-            <T k="landing.hero.title1" /><br />
-            <T k="landing.hero.title2a" as="span" /> <em><T k="landing.hero.title2em" /></em> <T k="landing.hero.title2b" as="span" />
-          </h1>
-          <p className="hero-sub"><T k="landing.hero.sub" /></p>
-          <div className="landing-hero-actions">
-            <button type="button" className="btn btn-primary" onClick={onStart}><T k="landing.hero.ctaPrimary" /></button>
-            <button type="button" className="btn btn-secondary" onClick={onShowGuide}><T k="landing.nav.guia" /></button>
-            <button type="button" className="btn btn-ghost" onClick={onShowReviewers}><T k="landing.hero.ctaReviewers" /></button>
-            <a href="#como-funciona" className="btn btn-ghost"><T k="landing.hero.ctaComo" /></a>
-          </div>
-          <div className="hero-trust">
-            <span><T k="landing.hero.trust1" /></span>
-            <span><T k="landing.hero.trust2" /></span>
-            <span><T k="landing.hero.trust3" /></span>
-          </div>
-          <div className="landing-hero-cities">
-            <div className="hero-destino-label"><T k="landing.hero.destinoLabel" /></div>
-            {window.CityChips && (
-              <CityChips direction="a" value={preferredCity} onChange={pickCity} activeVariant="maritime" />
-            )}
-          </div>
-        </section>
-
-      <section id="como-funciona" className="section-pad">
-        <div className="eyebrow"><T k="landing.transform.eyebrow" /></div>
-        <h2 className="landing-h2" style={{ marginBottom: 0 }}>
-          <T k="landing.transform.title1" /><br /><T k="landing.transform.title2" /><br />
-          <em><T k="landing.transform.title3a" /></em>
-        </h2>
-        <div className="transform-compare">
-          <div className="transform-compare-before">
-            <div className="transform-compare-label"><T k="landing.transform.beforeLabel" /></div>
-            <T k="landing.transform.beforeText" multiline />
-          </div>
-          <div className="transform-compare-after">
-            <div className="transform-compare-label transform-compare-label--after"><T k="landing.transform.afterLabel" /></div>
-            <div style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500, marginBottom: 14, letterSpacing: '-0.01em' }}>
-              <T k="landing.transform.afterTitle" />
+      <div className="opening-band">
+        <section className="wrap landing-hero" aria-labelledby="landing-hero-title">
+          <div className="career-intro">
+            <h1 id="landing-hero-title" className="hero-title">
+              <T k="landing.hero.title1" /> <T k="landing.hero.title2em" />
+            </h1>
+            <p className="hero-sub"><T k="landing.hero.sub" /></p>
+            <div className="hero-destino-label" id="hero-city"><T k="landing.hero.destinoLabel" /></div>
+            <CityChips direction={direction} value={preferredCity} onChange={pickCity} ariaLabelledBy="hero-city" />
+            <div className="career-start">
+              <button type="button" className="btn btn-primary" onClick={onStart}><T k="landing.hero.ctaPrimary" /><span aria-hidden="true">→</span></button>
+              <span><T k="landing.hero.trust1" /></span>
             </div>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, lineHeight: 1.65 }}>
-              <li>Managed 40+ daily customer support cases across digital channels</li>
-              <li>Resolved billing, account access and service-disruption issues</li>
-              <li>Used CRM systems to track interactions and improve response time</li>
-              <li>Collaborated with internal teams on complex case escalations</li>
-            </ul>
+          </div>
+          <div className="opening-wave" aria-hidden="true" />
+        </section>
+      </div>
+
+      <div className="wrap">
+          <section className="career-example" id="como-funciona" aria-labelledby="example-heading">
+            <div className="example-bar">
+              <h2 id="example-heading"><T k="landing.preview.title" /></h2>
+              <select aria-label={get('landing.preview.roleLabel')} value={exampleIndex} onChange={(e) => setExampleIndex(Number(e.target.value))}>
+                {examples.map((example, i) => <option key={i} value={i}>{example.name}</option>)}
+              </select>
+            </div>
+            <div className="example-spread" aria-live="polite">
+              <div className="example-input">
+                <div className="example-label"><T k="landing.preview.source" /></div>
+                <p>“<T k={exampleKey + '.before'} />”</p>
+              </div>
+              <div className="example-paper">
+                <div className="example-label"><T k="landing.preview.output" /></div>
+                <h3 lang="en"><T k={exampleKey + '.title'} /></h3>
+                <ul lang="en"><li><T k={exampleKey + '.after'} /></li></ul>
+              </div>
+            </div>
+          </section>
+
+      <section id="caixa" className="section-pad">
+        <h2 className="landing-h2"><T k="landing.toolkit.titleA" /></h2>
+        <div className="tool-directory">
+
+          <div className="adm-tablist" role="group" aria-label="Categorias de ferramentas">
+            {Object.entries(toolCategories).map(([key, category]) => {
+              const isActive = activeCategory === key;
+              const tabId = `tool-tab-${key}`;
+              return (
+                <button
+                  key={key}
+                  id={tabId}
+                  type="button"
+                  className="adm-tab"
+                  aria-pressed={isActive}
+                  aria-controls="tool-tabpanel"
+                  onClick={() => setActiveCategory(key)}
+                >
+                  <T k={`landing.tools.${key}.title`} />
+                </button>
+              );
+            })}
+          </div>
+
+          <div id="tool-tabpanel" role="region" aria-labelledby={`tool-tab-${activeCategory}`}>
+            <div className="tool-directory-list">
+              {toolCategories[activeCategory].tools.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className="directory-entry"
+                  onClick={() => onStartTool && onStartTool(t.id)}
+                >
+                  <span className="directory-arrow" aria-hidden="true">↗</span>
+                  <div className="directory-title"><T k={`landing.tools.items.${t.id}.title`} /></div>
+                  <div className="directory-description"><T k={`landing.tools.items.${t.id}.body`} /></div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       <section id="cv-por-cidade" className="section-pad">
-        <div className="eyebrow"><T k="landing.city.eyebrow" /></div>
-        <h2 className="landing-h2">
-          <T k="landing.city.titleA" as="span" /> <em><T k="landing.city.titleEm" /></em>
-        </h2>
-        <p className="landing-lead" style={{ marginBottom: 28 }}><T k="landing.city.body" /></p>
-        {window.CvDiffGrid && <CvDiffGrid direction="a" highlightCity={preferredCity} />}
-        <div style={{ marginTop: 28, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button type="button" className="btn btn-primary" onClick={onStart}>
-            <T k="landing.city.cta" vars={{ city: cityMeta ? cityMeta.label : 'Dublin' }} />
-          </button>
-          <span className="landing-lead" style={{ margin: 0, fontSize: 14 }}><T k="landing.city.hint" /></span>
-        </div>
-      </section>
-
-      <section className="section-pad">
-        <div className="eyebrow"><T k="landing.quirks.eyebrow" /></div>
-        <h2 className="landing-h2" style={{ marginBottom: 32 }}><T k="landing.quirks.title" /></h2>
-        <div className="landing-quirk-grid">
-          {quirks.map((q, i) => (
-            <div key={i} className="landing-quirk-card">
-              <div className="landing-quirk-n"><T k={`landing.quirks.items.${i}.n`} /></div>
-              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}><T k={`landing.quirks.items.${i}.title`} /></div>
-              <div className="adm-tool-card-body"><T k={`landing.quirks.items.${i}.body`} /></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="caixa" className="section-pad">
-        <div className="eyebrow"><T k="landing.toolkit.eyebrow" /></div>
-        <h2 className="landing-h2">
-          <T k="landing.toolkit.titleA" as="span" /> <em><T k="landing.toolkit.titleEm" /></em>
-        </h2>
-        <p className="landing-lead" style={{ marginBottom: 32 }}><T k="landing.toolkit.body" /></p>
-
-        <div className="adm-tablist" role="tablist" aria-label="Categorias de ferramentas">
-          {Object.entries(toolCategories).map(([key, category]) => {
-            const isActive = activeCategory === key;
-            const count = category.tools?.length || 0;
-            const tabId = `tool-tab-${key}`;
-            return (
-              <button
-                key={key}
-                id={tabId}
-                type="button"
-                role="tab"
-                className="adm-tab"
-                aria-selected={isActive}
-                aria-controls="tool-tabpanel"
-                onClick={() => setActiveCategory(key)}
-              >
-                <T k={`landing.tools.${key}.title`} />
-                <span className="adm-tab-count" aria-label={`${count} ferramentas`}>{count}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div id="tool-tabpanel" role="tabpanel" aria-labelledby={`tool-tab-${activeCategory}`} style={{ marginBottom: 40 }}>
-          <h3 className="landing-h2" style={{ fontSize: 24, marginBottom: 8 }}>
-            <T k={`landing.tools.${activeCategory}.title`} />
-          </h3>
-          <p className="landing-lead" style={{ marginBottom: 24, fontSize: 14 }}>
-            <T k={`landing.tools.${activeCategory}.subtitle`} />
-          </p>
-          <div style={{ display: 'grid', gridTemplateColumns: activeCategory === 'essentials' ? 'repeat(auto-fit, minmax(280px, 1fr))' : 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
-            {toolCategories[activeCategory].tools.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className="adm-tool-card"
-                onClick={() => onStartTool && onStartTool(t.id)}
-              >
-                <div className="adm-tool-card-eyebrow"><T k={`landing.tools.items.${t.id}.eyebrow`} /></div>
-                <div className="adm-tool-card-title"><T k={`landing.tools.items.${t.id}.title`} /></div>
-                <div className="adm-tool-card-body"><T k={`landing.tools.items.${t.id}.body`} /></div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ padding: '24px 0', borderTop: '1px solid var(--a-rule)' }}>
-          <h4 style={{ fontSize: 14, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--a-text-2)', marginBottom: 12 }}>
-            <T k="landing.toolkit.quickAccess" />
-          </h4>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <button type="button" onClick={() => onStartTool && onStartTool('career')} className="btn btn-ghost"><T k="landing.toolkit.quickCareer" /></button>
-            <button type="button" onClick={() => onStartTool && onStartTool('cultural')} className="btn btn-ghost"><T k="landing.toolkit.quickCultural" /></button>
-            <button type="button" onClick={() => onStartTool && onStartTool('hiring_reality')} className="btn btn-ghost"><T k="landing.toolkit.quickHiring" /></button>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-pad" style={{ textAlign: 'center' }}>
-        <h2 className="landing-h2" style={{ margin: '0 auto 24px', textAlign: 'center' }}>
-          <T k="landing.cta.title1" /><br /><em><T k="landing.cta.titleEm" /></em>
-        </h2>
-        <button type="button" className="btn btn-primary" onClick={onStart}><T k="landing.cta.button" /></button>
-      </section>
-
-      <section id="cultural" className="section-pad" style={{ paddingTop: 80, borderTop: '1px solid var(--a-rule)' }}>
-        <div className="eyebrow"><T k="landing.cultural.eyebrow" /></div>
-        <h2 className="landing-h2">
-          <T k="landing.cultural.titleA" as="span" /> <em><T k="landing.cultural.titleEm" /></em><T k="landing.cultural.titleB" as="span" />
-        </h2>
-        <p className="landing-lead" style={{ fontSize: 17, marginBottom: 28 }}><T k="landing.cultural.body" /></p>
-        <button type="button" className="btn btn-primary" onClick={onStartCultural}><T k="landing.cultural.button" /></button>
+        <h2 className="landing-h2"><T k="landing.city.titleA" /></h2>
+        <p className="landing-lead"><T k="landing.city.body" /></p>
+        <CityChips value={preferredCity} onChange={pickCity} />
+        <CityNotes city={preferredCity} />
+        <button type="button" className="btn btn-primary city-start" onClick={onStart}>
+          <T k="landing.city.cta" vars={{ city: cityMeta.label }} />
+        </button>
       </section>
 
       <section id="guia-gratuito" className="book-promo section-pad" aria-labelledby="book-promo-title">
         <div className="book-promo-copy">
           <span className="landing-pill-inline"><T k="landing.guide.pill" /></span>
           <h2 id="book-promo-title" className="landing-h2">
-            <T k="landing.guide.titleA" as="span" /> <em><T k="landing.guide.titleEm" /></em>
+            <T k="landing.guide.titleA" as="span" /> <T k="landing.guide.titleEm" />
           </h2>
           <p className="landing-lead" style={{ fontSize: 17, marginBottom: 24 }}><T k="landing.guide.body" /></p>
           <div className="book-promo-actions">
@@ -240,7 +170,7 @@ function Landing({ direction, onStart, onStartCultural, onStartTool, onShowRevie
       <section className="section-pad" style={{ paddingTop: 56, paddingBottom: 24 }}>
         <span className="landing-pill-inline"><T k="landing.reviewers.pill" /></span>
         <h2 className="landing-h2">
-          <T k="landing.reviewers.titleA" as="span" /> <em><T k="landing.reviewers.titleEm" /></em><T k="landing.reviewers.titleB" as="span" />
+          <T k="landing.reviewers.titleA" as="span" /> <T k="landing.reviewers.titleEm" /><T k="landing.reviewers.titleB" as="span" />
         </h2>
         <p className="landing-lead" style={{ fontSize: 17, marginBottom: 28 }}><T k="landing.reviewers.body" /></p>
         <button type="button" className="btn btn-primary" onClick={onShowReviewers}><T k="landing.reviewers.button" /></button>
@@ -249,7 +179,7 @@ function Landing({ direction, onStart, onStartCultural, onStartTool, onShowRevie
       <footer className="landing-footer">
         <div><T k="meta.footerCopyright" /></div>
         <nav aria-label="Rodapé" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <button type="button" className="landing-footer-link" onClick={() => onShowSobre && onShowSobre()}><T k="landing.nav.sobre" /></button>
+          <a className="landing-footer-link" href="/sobre" onClick={spaNav('/sobre', onShowSobre)}><T k="landing.nav.sobre" /></a>
           <a className="landing-footer-link" href={`mailto:${contactEmail}?subject=Contato%20Al%C3%A9m%20do%20Mar`}><T k="landing.footer.contato" /></a>
           <button type="button" className="landing-footer-link" onClick={() => window.dispatchEvent(new CustomEvent('adm_open_privacy'))}><T k="landing.footer.privacidade" /></button>
         </nav>
