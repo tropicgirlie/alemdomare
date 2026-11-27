@@ -188,7 +188,7 @@ function PaywallModal({ direction, open, onClose, reason }) {
   );
 }
 
-function PrivacyModal({ direction, open, onClose }) {
+function PrivacyModal({ direction, open, onClose, scholarshipPage }) {
   const dirA = direction === 'a';
   const { get } = useContent();
   const titleId = 'privacy-title';
@@ -230,10 +230,15 @@ function PrivacyModal({ direction, open, onClose }) {
           <button type="button" onClick={onClose} aria-label="Fechar" style={{ fontSize: 22, opacity: 0.5 }}>×</button>
         </div>
         <div style={{ fontSize: 14, lineHeight: 1.6, opacity: 0.9, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {scholarshipPage ? <>
+            <p>Você pode consultar as bolsas sem criar uma conta. A busca e os filtros funcionam no navegador.</p>
+            <p>As inscrições e o envio de documentos acontecem no site de cada instituição, que tem sua própria política de privacidade.</p>
+          </> : <>
           <p><b>O que guardamos.</b> <T k="privacy.p1" as="span" /></p>
           <p><b>O que não guardamos.</b> <T k="privacy.p2" as="span" /></p>
           <p><b>O que enviamos pra IA.</b> <T k="privacy.p3" as="span" /></p>
           <p><b>Pagamentos.</b> <T k="privacy.p4" as="span" /></p>
+          </>}
           <p><b>Cookies.</b> <T k="privacy.p5" as="span" /></p>
           <p><b>Seus direitos (LGPD/GDPR).</b> <T k="privacy.p6" as="span" /></p>
           <p><b>Contato.</b> <a href={`mailto:${get('meta.contactEmail')}`}><T k="meta.contactEmail" /></a></p>

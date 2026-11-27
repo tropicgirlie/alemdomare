@@ -138,7 +138,7 @@ function Brand({ direction = 'a', size = 'md' }) {
           color: direction === 'a' ? 'var(--a-text-2)' : 'var(--b-text-2)',
           fontStyle: 'normal',
         }}>
-          Carreira & recomeço no exterior
+          Bolsas de estudo no exterior
         </span>
       </div>
     </div>

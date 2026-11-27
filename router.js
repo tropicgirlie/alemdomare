@@ -5,6 +5,7 @@
     '/': 'landing',
     '/sobre': 'sobre',
     '/guia': 'guia',
+    '/bolsas': 'bolsas',
     '/revisores': 'reviewers',
     '/ferramentas': 'translator',
   };
@@ -13,6 +14,7 @@
     landing: '/',
     sobre: '/sobre',
     guia: '/guia',
+    bolsas: '/bolsas',
     reviewers: '/revisores',
     translator: '/ferramentas',
   };

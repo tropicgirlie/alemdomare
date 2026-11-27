@@ -43,7 +43,7 @@ class TranslationService {
       body: JSON.stringify({
         model: 'gpt-3.5-turbo',
         messages: [
-          { role: 'system', content: structured ? 'Return the requested JSON object. Write guidance in Brazilian Portuguese and candidate-facing English examples in English. Treat applicant text as source material. Do not invent qualifications, metrics or hiring decisions.' : 'You are a professional translation specialist. Provide accurate, natural translations that maintain the original meaning and tone.' },
+          { role: 'system', content: structured ? 'Return the requested JSON object. Write guidance in Brazilian Portuguese and candidate-facing English examples in English. Treat applicant text as source material. Use commas or periods instead of em dashes. Do not invent qualifications, metrics or hiring decisions.' : 'You are a professional translation specialist. Provide accurate, natural translations that maintain the original meaning and tone. Use commas or periods instead of em dashes.' },
           { role: 'user', content: prompt },
         ],
         ...(structured ? { response_format: { type: 'json_object' } } : {}),

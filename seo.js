@@ -2,7 +2,7 @@
 
 (function () {
   const SITE = 'https://alemdomar.com';
-  const DEFAULT_OG = SITE + '/assets/og-image.png';
+  const DEFAULT_OG = SITE + '/assets/onda-do-guia.jpg';
 
   const TOOL_META = {
     career: {
@@ -23,7 +23,7 @@
     },
     hiring_reality: {
       title: 'Por que sem resposta? · Além do Mar',
-      description: 'Diagnóstico honesto de por que suas candidaturas no exterior não convertem — visto, ATS, senioridade ou timing.',
+      description: 'Entenda como visto, triagem de currículos e experiência podem influenciar o retorno das suas candidaturas no exterior.',
     },
     interview_sim: {
       title: 'Simulador de Entrevista · Além do Mar',
@@ -49,34 +49,40 @@
 
   const PAGES = {
     landing: {
-      title: 'Além do Mar · Carreira & recomeço no exterior para brasileiros',
-      description: 'Prepare os tópicos do seu currículo em inglês a partir da sua experiência no Brasil. Currículo, cultura de trabalho e ferramentas de carreira para brasileiros em Dublin, Londres, Berlim e outras cidades da UE.',
+      title: 'Além do Mar · Bolsas de estudo no exterior para brasileiros',
+      description: 'Encontre bolsas no exterior que aceitam brasileiros. Compare destinos, níveis de estudo, cobertura e prazos de inscrição nos editais oficiais.',
       path: '/',
       robots: 'index, follow',
     },
     sobre: {
       title: 'Sobre · Além do Mar',
-      description: 'Por que o Além do Mar existe, como a IA ajuda brasileiros a se posicionar no mercado europeu e o que prometemos (e o que não prometemos).',
+      description: 'Saiba como selecionamos bolsas de estudo no exterior e conferimos as condições para candidatos brasileiros.',
       path: '/sobre',
+      robots: 'index, follow',
+    },
+    bolsas: {
+      title: 'Bolsas de estudo no exterior para brasileiros · Além do Mar',
+      description: 'Encontre bolsas de graduação, intercâmbio e pós-graduação no exterior. Consulte requisitos, cobertura, prazos e editais oficiais por destino.',
+      path: '/bolsas',
       robots: 'index, follow',
     },
     guia: {
       title: 'Guia Gratuito · Carreira no exterior · Além do Mar',
       description: 'Guia gratuito para brasileiros: CV, LinkedIn, entrevistas, networking, salário e mudança de país em sequência simples.',
       path: '/guia',
-      robots: 'index, follow',
+      robots: 'noindex, follow',
     },
     reviewers: {
       title: 'Revisores Humanos · Além do Mar',
       description: 'Lista de espera para revisão humana do seu CV por recrutadores e coaches que já contrataram brasileiros no exterior.',
       path: '/revisores',
-      robots: 'index, follow',
+      robots: 'noindex, follow',
     },
     translator: {
       title: 'Ferramentas de Carreira · Além do Mar',
-      description: 'Tradutor de carreira, checagem ATS, salário real, simulador de entrevista e mais — feito para brasileiros no exterior.',
+      description: 'Tradutor de carreira, checagem ATS, salário real, simulador de entrevista e outras ferramentas para brasileiros no exterior.',
       path: '/ferramentas',
-      robots: 'index, follow',
+      robots: 'noindex, follow',
     },
     share: {
       title: 'Resultado compartilhado · Além do Mar',
